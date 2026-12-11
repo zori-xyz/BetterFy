@@ -83,6 +83,23 @@ file; it must never enter this repository or a client bundle.
    languages.
 7. Set desktop `VITE_BETTERFY_AUTH_URL` to the deployed HTTPS Worker origin.
 
+### Automatic deployment
+
+`.github/workflows/auth-worker-deploy.yml` repeats steps 5 and 6 after every
+merge to `main` that touches this directory or `website/public/bot`, and can be
+started by hand from the Actions tab. Everything runs on Cloudflare's free
+Workers and D1 plans. It needs these repository secrets:
+
+- `CLOUDFLARE_API_TOKEN`: an API token made from the "Edit Cloudflare Workers"
+  template with the "D1: Edit" permission added.
+- `CLOUDFLARE_ACCOUNT_ID`: the account ID shown on the Workers overview page.
+- optional `DEPLOY_ADMIN_SECRET`: the same value as the Worker secret of that
+  name (`npx wrangler secret put DEPLOY_ADMIN_SECRET`). When it is present, the
+  job refreshes the Telegram webhook, command menus and descriptions.
+
+Without the two Cloudflare secrets the job skips itself. Worker secrets from
+step 3 stay in Cloudflare and are never set by the workflow.
+
 The ID registration routes fail closed with HTTP 503 until mail values and the
 password pepper are configured. Password sign-in fails closed without its pepper.
 The email routes fail closed with HTTP 503 until both mail values are configured.
